@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AIABIO — Agente de IA em Biotecnologia</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --garnet:      #6B1A2A;
+      --garnet-dark: #4A1020;
+      --garnet-mid:  #9B3045;
+      --garnet-soft: #C0586B;
+      --garnet-pale: #F7EAEC;
+      --garnet-fade: #FDF5F6;
+      --white:       #FFFFFF;
+      --off:         #FAFAFA;
+      --g50:  #F9FAFB;
+      --g100: #F3F4F6;
+      --g200: #E5E7EB;
+      --g300: #D1D5DB;
+      --g400: #9CA3AF;
+      --g500: #6B7280;
+      --g600: #4B5563;
+      --g700: #374151;
+      --g800: #1F2937;
+      --g900: #111827;
+      --sh-sm: 0 1px 2px rgba(0,0,0,.05);
+      --sh:    0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+      --sh-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+      --sh-lg: 0 10px 15px rgba(0,0,0,.10), 0 4px 6px rgba(0,0,0,.05);
+      --sh-xl: 0 20px 25px rgba(0,0,0,.10), 0 10px 10px rgba(0,0,0,.04);
+      --rad: 10px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--off);
+      color:var(--g800);
+      display:flex;flex-direction:column;
+      overflow:hidden;
+      height:100vh;
+    }
+
+    /* ═══════════ HEADER ═══════════ */
+    header{
+      background:var(--white);
+      border-bottom:2px solid var(--garnet);
+      padding:0 1.25rem;
+      height:62px;
+      display:flex;align-items:center;justify-content:space-between;
+      flex-shrink:0;
+      box-shadow:var(--sh-md);
+      z-index:50;
+    }
+    .h-left{display:flex;align-items:center;gap:.7rem}
+    .logo-icon{
+      width:42px;height:42px;
+      background:linear-gradient(135deg,var(--garnet) 0%,var(--garnet-mid) 100%);
+      border-radius:11px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 3px 10px rgba(107,26,42,.35);
+      flex-shrink:0;
+    }
+    .logo-icon i{color:#fff;font-size:1.15rem}
+    .logo-text{display:flex;flex-direction:column;gap:2px}
+    .logo-name{
+      font-family:'Playfair Display',serif;
+      font-size:1.45rem;font-weight:800;
+      color:var(--garnet);line-height:1;
+      letter-spacing:.4px;
+    }
+    .logo-sub{
+      font-size:.6rem;font-weight:600;
+      color:var(--g400);text-transform:uppercase;letter-spacing:.9px;
+    }
+    .h-right{display:flex;align-items:center;gap:.45rem}
+    .status-pill{
+      display:flex;align-items:center;gap:.4rem;
+      background:#ECFDF5;border:1px solid #A7F3D0;
+      border-radius:20px;padding:.22rem .7rem;
+      font-size:.68rem;font-weight:700;color:#065F46;
+    }
+    .status-dot{
+      width:7px;height:7px;border-radius:50%;
+      background:#10B981;
+      animation:pulse 2s infinite;
+    }
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.25)}}
+    .icon-btn{
+      width:34px;height:34px;border-radius:8px;
+      border:1px solid var(--g200);background:var(--white);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;color:var(--g400);
+      transition:all .15s;font-size:.85rem;
+    }
+    .icon-btn:hover{background:var(--garnet-pale);color:var(--garnet);border-color:var(--garnet-soft)}
+
+    /* ═══════════ LAYOUT ═══════════ */
+    .layout{display:flex;flex:1;overflow:hidden;min-height:0}
+
+    /* ═══════════ SIDEBAR ═══════════ */
+    .sidebar{
+      width:252px;background:var(--white);
+      border-right:1px solid var(--g200);
+      display:flex;flex-direction:column;
+      flex-shrink:0;overflow:hidden;
+    }
+    .sb-block{padding:.85rem 1rem;border-bottom:1px solid var(--g100)}
+    .sb-label{
+      font-size:.63rem;font-weight:700;
+      color:var(--g400);text-transform:uppercase;letter-spacing:1.1px;
+      margin-bottom:.55rem;
+    }
+    .mode-btn{
+      width:100%;text-align:left;
+      background:none;border:1px solid var(--g200);
+      border-radius:8px;padding:.5rem .7rem;
+      cursor:pointer;font-size:.76rem;color:var(--g700);
+      transition:all .15s;
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:.3rem;font-family:'Inter',sans-serif;
+    }
+    .mode-btn:hover{background:var(--garnet-pale);border-color:var(--garnet-soft);color:var(--garnet)}
+    .mode-btn.on{background:var(--garnet);border-color:var(--garnet);color:#fff}
+    .mode-btn .tag{
+      font-size:.58rem;padding:.08rem .38rem;border-radius:10px;
+      background:rgba(255,255,255,.2);font-weight:700;
+    }
+    .mode-btn:not(.on) .tag{background:var(--g100);color:var(--g400)}
+    .mode-btn i{font-size:.72rem;margin-right:5px}
+
+    .q-btn{
+      width:100%;text-align:left;background:none;
+      border:1px solid var(--g200);border-radius:8px;
+      padding:.48rem .7rem;cursor:pointer;
+      font-size:.74rem;color:var(--g600);
+      transition:all .15s;
+      display:flex;align-items:center;gap:.45rem;
+      margin-bottom:.28rem;font-family:'Inter',sans-serif;
+    }
+    .q-btn:hover{background:var(--garnet-pale);border-color:var(--garnet-soft);color:var(--garnet)}
+    .q-btn i{color:var(--garnet-soft);font-size:.7rem;flex-shrink:0}
+
+    .area-chip{
+      display:inline-flex;align-items:center;gap:.28rem;
+      background:var(--garnet-pale);
+      border:1px solid rgba(107,26,42,.15);
+      border-radius:20px;padding:.22rem .55rem;
+      font-size:.65rem;font-weight:500;color:var(--garnet);
+      cursor:pointer;transition:all .15s;margin:.12rem;
+    }
+    .area-chip:hover{background:var(--garnet);color:#fff}
+    .sb-scroll{overflow-y:auto;flex:1}
+    .sb-scroll::-webkit-scrollbar{width:4px}
+    .sb-scroll::-webkit-scrollbar-thumb{background:var(--g200);border-radius:2px}
+
+    /* ═══════════ CHAT ═══════════ */
+    .chat{
+      flex:1;display:flex;flex-direction:column;
+      overflow:hidden;background:var(--off);min-width:0;
+    }
+
+    /* Welcome */
+    .welcome{
+      flex:1;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      padding:2rem;text-align:center;
+    }
+    .w-icon{
+      width:76px;height:76px;
+      background:linear-gradient(135deg,var(--garnet) 0%,var(--garnet-mid) 100%);
+      border-radius:18px;
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto 1.25rem;
+      box-shadow:0 8px 24px rgba(107,26,42,.28);
+    }
+    .w-icon i{font-size:1.9rem;color:#fff}
+    .w-title{
+      font-family:'Playfair Display',serif;
+      font-size:2.3rem;font-weight:800;
+      color:var(--garnet);margin-bottom:.4rem;
+    }
+    .w-sub{
+      font-size:.9rem;color:var(--g500);
+      max-width:480px;line-height:1.65;margin-bottom:1.75rem;
+    }
+    .w-grid{
+      display:grid;grid-template-columns:repeat(2,1fr);
+      gap:.65rem;max-width:560px;width:100%;
+    }
+    .w-card{
+      background:var(--white);border:1px solid var(--g200);
+      border-radius:12px;padding:.9rem;
+      cursor:pointer;transition:all .2s;text-align:left;
+    }
+    .w-card:hover{
+      border-color:var(--garnet);
+      box-shadow:0 4px 14px rgba(107,26,42,.12);
+      transform:translateY(-2px);
+    }
+    .w-card-ico{
+      width:30px;height:30px;background:var(--garnet-pale);
+      border-radius:8px;display:flex;align-items:center;justify-content:center;
+      margin-bottom:.5rem;
+    }
+    .w-card-ico i{color:var(--garnet);font-size:.82rem}
+    .w-card-t{font-size:.78rem;font-weight:700;color:var(--g800);margin-bottom:.18rem}
+    .w-card-d{font-size:.68rem;color:var(--g500);line-height:1.4}
+
+    /* Messages */
+    .msgs{
+      flex:1;overflow-y:auto;
+      padding:1.25rem 1.5rem 140px;
+      display:flex;flex-direction:column;gap:.9rem;
+    }
+    .msgs::-webkit-scrollbar{width:5px}
+    .msgs::-webkit-scrollbar-thumb{background:var(--g300);border-radius:3px}
+
+    .msg{display:flex;gap:.65rem;animation:msgIn .22s ease}
+    @keyframes msgIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    .msg.user{flex-direction:row-reverse}
+
+    .m-ava{
+      width:32px;height:32px;border-radius:9px;
+      display:flex;align-items:center;justify-content:center;
+      flex-shrink:0;font-size:.8rem;
+    }
+    .msg.assistant .m-ava{
+      background:linear-gradient(135deg,var(--garnet) 0%,var(--garnet-mid) 100%);
+      color:#fff;
+    }
+    .msg.user .m-ava{background:var(--g200);color:var(--g600)}
+
+    .m-body{max-width:76%}
+    .m-bubble{
+      border-radius:13px;
+      padding:.85rem 1rem;
+      font-size:.86rem;line-height:1.68;
+    }
+    .msg.assistant .m-bubble{
+      background:var(--white);
+      border:1px solid var(--g200);
+      color:var(--g800);
+      border-radius:4px 13px 13px 13px;
+      box-shadow:var(--sh-sm);
+    }
+    .msg.user .m-bubble{
+      background:var(--garnet);
+      color:#fff;
+      border-radius:13px 4px 13px 13px;
+    }
+
+    /* Markdown */
+    .m-bubble h1,.m-bubble h2,.m-bubble h3{color:var(--garnet);margin:.75rem 0 .35rem;font-weight:700}
+    .m-bubble h1{font-size:1.05rem}
+    .m-bubble h2{font-size:.96rem;border-bottom:1px solid var(--garnet-pale);padding-bottom:.2rem}
+    .m-bubble h3{font-size:.88rem}
+    .m-bubble p{margin:.35rem 0}
+    .m-bubble ul,.m-bubble ol{padding-left:1.15rem;margin:.35rem 0}
+    .m-bubble li{margin:.18rem 0}
+    .m-bubble a{color:var(--garnet);text-decoration:underline}
+    .m-bubble a:hover{color:var(--garnet-dark)}
+    .m-bubble code{
+      background:var(--garnet-pale);color:var(--garnet-dark);
+      padding:.08rem .28rem;border-radius:4px;
+      font-size:.79rem;font-family:monospace;
+    }
+    .m-bubble pre{
+      background:var(--g50);border:1px solid var(--g200);
+      border-radius:8px;padding:.7rem;overflow-x:auto;margin:.45rem 0;
+    }
+    .m-bubble pre code{background:none;padding:0}
+    .m-bubble blockquote{
+      border-left:3px solid var(--garnet);padding-left:.7rem;
+      color:var(--g500);margin:.4rem 0;font-style:italic;
+    }
+    .m-bubble strong{color:var(--garnet-dark);font-weight:700}
+    .m-bubble table{width:100%;border-collapse:collapse;margin:.45rem 0;font-size:.78rem}
+    .m-bubble th{background:var(--garnet);color:#fff;padding:.35rem .55rem;text-align:left}
+    .m-bubble td{padding:.3rem .55rem;border-bottom:1px solid var(--g200)}
+    .m-bubble tr:nth-child(even) td{background:var(--garnet-pale)}
+    .m-bubble hr{border:none;border-top:1px solid var(--g200);margin:.6rem 0}
+
+    .msg.user .m-bubble h1,.msg.user .m-bubble h2,.msg.user .m-bubble h3,
+    .msg.user .m-bubble a,.msg.user .m-bubble strong{color:rgba(255,255,255,.95)}
+    .msg.user .m-bubble code{background:rgba(255,255,255,.15);color:#fff}
+
+    .m-meta{
+      font-size:.62rem;color:var(--g400);
+      margin-top:.28rem;
+      display:flex;align-items:center;gap:.45rem;
+    }
+    .msg.user .m-meta{justify-content:flex-end}
+    .copy-btn{
+      background:none;border:none;cursor:pointer;
+      color:var(--g400);font-size:.66rem;padding:0;
+      transition:color .15s;font-family:'Inter',sans-serif;
+    }
+    .copy-btn:hover{color:var(--garnet)}
+    .copy-btn.copied{color:#10B981}
+
+    /* Typing */
+    .typing-wrap{display:flex;gap:.65rem}
+    .typing-bubble{
+      display:flex;align-items:center;gap:.4rem;
+      padding:.55rem .9rem;
+      background:var(--white);border:1px solid var(--g200);
+      border-radius:4px 13px 13px 13px;
+      box-shadow:var(--sh-sm);
+      font-size:.72rem;color:var(--g400);
+    }
+    .dot{
+      width:7px;height:7px;border-radius:50%;
+      background:var(--garnet-soft);
+      animation:dotBounce 1.2s infinite;
+    }
+    .dot:nth-child(2){animation-delay:.2s}
+    .dot:nth-child(3){animation-delay:.4s}
+    @keyframes dotBounce{
+      0%,100%{transform:translateY(0);opacity:.4}
+      50%{transform:translateY(-5px);opacity:1}
+    }
+
+    /* ═══════════ INPUT AREA ═══════════ */
+    .input-area{
+      position:fixed;bottom:0;
+      left:252px;right:272px;
+      background:var(--white);
+      border-top:1px solid var(--g200);
+      padding:.85rem 1.25rem;
+      z-index:40;
+      box-shadow:0 -4px 12px rgba(0,0,0,.05);
+    }
+    .mode-pills{display:flex;gap:.35rem;margin-bottom:.55rem;flex-wrap:wrap}
+    .mpill{
+      padding:.2rem .6rem;border-radius:20px;
+      border:1px solid var(--g200);background:none;
+      font-size:.7rem;font-weight:500;color:var(--g500);
+      cursor:pointer;transition:all .15s;
+      font-family:'Inter',sans-serif;
+    }
+    .mpill:hover{border-color:var(--garnet);color:var(--garnet)}
+    .mpill.on{background:var(--garnet);border-color:var(--garnet);color:#fff}
+
+    .input-box{
+      display:flex;align-items:flex-end;gap:.55rem;
+      background:var(--g50);border:1.5px solid var(--g200);
+      border-radius:14px;padding:.55rem .55rem .55rem .9rem;
+      transition:border-color .15s,box-shadow .15s;
+    }
+    .input-box:focus-within{
+      border-color:var(--garnet);
+      box-shadow:0 0 0 3px rgba(107,26,42,.07);
+      background:var(--white);
+    }
+    #inp{
+      flex:1;border:none;background:none;resize:none;
+      font-family:'Inter',sans-serif;font-size:.86rem;
+      color:var(--g800);outline:none;
+      max-height:110px;min-height:20px;line-height:1.5;
+    }
+    #inp::placeholder{color:var(--g400)}
+    .send-btn{
+      width:36px;height:36px;border-radius:9px;
+      background:var(--garnet);border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;transition:all .15s;flex-shrink:0;
+    }
+    .send-btn:hover{background:var(--garnet-dark);transform:scale(1.04)}
+    .send-btn:disabled{background:var(--g300);cursor:not-allowed;transform:none}
+    .send-btn i{font-size:.85rem}
+    .inp-footer{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-top:.35rem;font-size:.64rem;color:var(--g400);
+    }
+    .inp-footer i{color:var(--garnet-soft)}
+
+    /* ═══════════ RIGHT PANEL ═══════════ */
+    .rpanel{
+      width:272px;background:var(--white);
+      border-left:1px solid var(--g200);
+      display:flex;flex-direction:column;
+      flex-shrink:0;overflow:hidden;
+    }
+    .rp-header{
+      padding:.8rem 1rem;
+      border-bottom:1px solid var(--g100);
+      font-size:.68rem;font-weight:700;
+      color:var(--g400);text-transform:uppercase;letter-spacing:1.1px;
+    }
+    .rp-scroll{overflow-y:auto;flex:1;padding:.7rem}
+    .rp-scroll::-webkit-scrollbar{width:4px}
+    .rp-scroll::-webkit-scrollbar-thumb{background:var(--g200);border-radius:2px}
+
+    .ic{
+      background:var(--g50);border:1px solid var(--g100);
+      border-radius:10px;padding:.7rem;margin-bottom:.55rem;
+    }
+    .ic-t{
+      font-size:.69rem;font-weight:700;color:var(--garnet);
+      margin-bottom:.38rem;display:flex;align-items:center;gap:.38rem;
+    }
+    .ic-b{font-size:.69rem;color:var(--g600);line-height:1.5}
+    .c-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:.28rem 0;border-bottom:1px solid var(--g100);
+      font-size:.69rem;
+    }
+    .c-row:last-child{border-bottom:none}
+    .c-lbl{color:var(--g500)}
+    .c-val{font-weight:700;color:var(--garnet)}
+    .ph-item{display:flex;align-items:flex-start;gap:.45rem;padding:.35rem 0}
+    .ph-dot{
+      width:9px;height:9px;border-radius:50%;
+      background:var(--garnet);flex-shrink:0;margin-top:3px;
+    }
+    .ph-t{font-size:.69rem;color:var(--g600);line-height:1.4}
+    .src-link{
+      display:flex;align-items:center;gap:.38rem;
+      padding:.32rem 0;border-bottom:1px solid var(--g100);
+      text-decoration:none;font-size:.69rem;color:var(--garnet);
+      transition:color .15s;
+    }
+    .src-link:last-child{border-bottom:none}
+    .src-link:hover{color:var(--garnet-dark)}
+    .src-link i{font-size:.6rem;color:var(--g400)}
+
+    /* ═══════════ MODAL ═══════════ */
+    .overlay{
+      display:none;position:fixed;inset:0;
+      background:rgba(0,0,0,.38);z-index:100;
+      align-items:center;justify-content:center;
+    }
+    .overlay.open{display:flex}
+    .modal{
+      background:var(--white);border-radius:16px;
+      padding:1.5rem;max-width:500px;width:90%;
+      box-shadow:var(--sh-xl);
+    }
+    .modal-t{
+      font-family:'Playfair Display',serif;
+      font-size:1.2rem;color:var(--garnet);
+      margin-bottom:1rem;
+      display:flex;align-items:center;gap:.5rem;
+    }
+    .modal-x{
+      background:none;border:none;cursor:pointer;
+      color:var(--g400);font-size:1rem;margin-left:auto;
+    }
+    .modal-x:hover{color:var(--garnet)}
+
+    /* ═══════════ RESPONSIVE ═══════════ */
+    @media(max-width:900px){.rpanel{display:none}.input-area{right:0}}
+    @media(max-width:640px){
+      .sidebar{display:none}
+      .input-area{left:0;right:0}
+      .w-grid{grid-template-columns:1fr}
+    }
+
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--g300);border-radius:3px}
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="h-left">
+    <div class="logo-icon">
+      <i class="fas fa-dna"></i>
+    </div>
+    <div class="logo-text">
+      <span class="logo-name">AIABIO</span>
+      <span class="logo-sub">Agente de Inteligência Artificial em Biotecnologia</span>
+    </div>
+  </div>
+  <div class="h-right">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      Operacional
+    </div>
+    <button class="icon-btn" onclick="openApiKeyModal()" title="Configurar API Key" style="position:relative">
+      <i class="fas fa-key"></i>
+      <span id="keySt" style="position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#F59E0B;border:1.5px solid white"></span>
+    </button>
+    <button class="icon-btn" onclick="openAbout()" title="Sobre o AIABIO">
+      <i class="fas fa-circle-info"></i>
+    </button>
+    <button class="icon-btn" onclick="clearChat()" title="Nova conversa">
+      <i class="fas fa-plus"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ══ LAYOUT ══ -->
+<div class="layout">
+
+  <!-- ─ SIDEBAR ─ -->
+  <aside class="sidebar">
+    <div class="sb-block">
+      <div class="sb-label">Tipo de Análise</div>
+      <button class="mode-btn on" id="sb-simples" onclick="setMode('simples')">
+        <span><i class="fas fa-file-lines"></i>Relatório Simples</span>
+        <span class="tag">Rápido</span>
+      </button>
+      <button class="mode-btn" id="sb-avancado" onclick="setMode('avancado')">
+        <span><i class="fas fa-microscope"></i>Relatório Avançado</span>
+        <span class="tag">Completo</span>
+      </button>
+      <button class="mode-btn" id="sb-custo" onclick="setMode('custo')">
+        <span><i class="fas fa-chart-line"></i>Análise de Custos</span>
+        <span class="tag">ROI</span>
+      </button>
+      <button class="mode-btn" id="sb-pathway" onclick="setMode('pathway')">
+        <span><i class="fas fa-route"></i>Pathway Comercial</span>
+        <span class="tag">Estratégia</span>
+      </button>
+    </div>
+
+    <div class="sb-block">
+      <div class="sb-label">Consultas Rápidas</div>
+      <button class="q-btn" onclick="qr('Quais são as enzimas mais promissoras em biotecnologia industrial em 2024-2025? Cite fontes e links.')">
+        <i class="fas fa-flask"></i>Enzimas Industriais
+      </button>
+      <button class="q-btn" onclick="qr('Analise moléculas bioativas descobertas com IA/ML nos últimos 2 anos. Inclua links para estudos.')">
+        <i class="fas fa-atom"></i>Moléculas via IA
+      </button>
+      <button class="q-btn" onclick="qr('Computação quântica no drug discovery e simulação de proteínas: estado atual e perspectivas.')">
+        <i class="fas fa-microchip"></i>Quantum + Bio
+      </button>
+      <button class="q-btn" onclick="qr('Proteínas em destaque no pipeline global de biofármacos: maiores projetos, empresas e mercado.')">
+        <i class="fas fa-dna"></i>Biofármacos Pipeline
+      </button>
+      <button class="q-btn" onclick="qr('Custo total para desenvolver um anticorpo monoclonal desde a descoberta até aprovação FDA/ANVISA.')">
+        <i class="fas fa-dollar-sign"></i>Custo Anticorpo mAb
+      </button>
+      <button class="q-btn" onclick="qr('Tendências CRISPR-Cas9 e edição genômica 2025-2030: mercado, oportunidades e players.')">
+        <i class="fas fa-scissors"></i>CRISPR Tendências
+      </button>
+      <button class="q-btn" onclick="qr('AlphaFold e predição de estruturas de proteínas: impacto no drug discovery e casos reais de sucesso.')">
+        <i class="fas fa-network-wired"></i>AlphaFold & Estruturas
+      </button>
+      <button class="q-btn" onclick="qr('Vacinas de mRNA para oncologia: estado atual, ensaios clínicos e perspectivas de mercado.')">
+        <i class="fas fa-syringe"></i>Vacinas mRNA Câncer
+      </button>
+    </div>
+
+    <div class="sb-scroll">
+      <div class="sb-block">
+        <div class="sb-label">Áreas de Expertise</div>
+        <div style="padding:.1rem 0">
+          <span class="area-chip" onclick="qr('Inovações recentes em biofármacos e anticorpos monoclonais: dados científicos e mercado.')">
+            <i class="fas fa-syringe" style="font-size:.58rem"></i>Biofármacos
+          </span>
+          <span class="area-chip" onclick="qr('Engenharia metabólica e biocombustíveis de nova geração: tecnologias e oportunidades.')">
+            <i class="fas fa-leaf"></i>Eng. Metabólica
+          </span>
+          <span class="area-chip" onclick="qr('Mercado de diagnósticos moleculares e biossensores: tendências 2025.')">
+            <i class="fas fa-vial"></i>Diagnósticos
+          </span>
+          <span class="area-chip" onclick="qr('Terapia gênica e medicina de precisão: estado atual, ensaios clínicos e perspectivas.')">
+            <i class="fas fa-heartbeat"></i>Medicina Precisão
+          </span>
+          <span class="area-chip" onclick="qr('Bioprocessos industriais: fermentação, escala e tendências de automação com IA.')">
+            <i class="fas fa-industry"></i>Bioprocessos
+          </span>
+          <span class="area-chip" onclick="qr('Bioinformática e ML aplicados à genômica e proteômica: ferramentas e aplicações.')">
+            <i class="fas fa-laptop-code"></i>Bioinformática
+          </span>
+          <span class="area-chip" onclick="qr('Enzimas industriais: aplicações em têxtil, alimentos, energia e biocatálise verde.')">
+            <i class="fas fa-cogs"></i>Enzimas Ind.
+          </span>
+          <span class="area-chip" onclick="qr('CRISPR e edição genômica: aplicações terapêuticas, regulação e mercado global.')">
+            <i class="fas fa-cut"></i>CRISPR
+          </span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─ CHAT ─ -->
+  <main class="chat" id="chatMain">
+
+    <!-- Welcome -->
+    <div class="welcome" id="welcomeScreen">
+      <div class="w-icon"><i class="fas fa-dna"></i></div>
+      <h1 class="w-title">AIABIO</h1>
+      <p class="w-sub">
+        Seu agente especializado em inovação biotecnológica. Analiso moléculas, proteínas, enzimas, tecnologias emergentes, custos de P&D e traço pathways estratégicos com base em dados científicos atualizados.
+      </p>
+      <div class="w-grid">
+        <div class="w-card" onclick="qr('Quais moléculas promissoras em oncologia foram descobertas com IA nos últimos 2 anos? Cite fontes e links.')">
+          <div class="w-card-ico"><i class="fas fa-magnifying-glass-chart"></i></div>
+          <div class="w-card-t">Descoberta de Moléculas</div>
+          <div class="w-card-d">Moléculas inovadoras identificadas via IA/ML com fontes científicas</div>
+        </div>
+        <div class="w-card" onclick="setMode('avancado');qr('Relatório avançado sobre proteínas terapêuticas: estado da arte, mercado e oportunidades de investimento.')">
+          <div class="w-card-ico"><i class="fas fa-chart-bar"></i></div>
+          <div class="w-card-t">Relatório Avançado</div>
+          <div class="w-card-d">Análises completas com contexto científico, mercado e ROI projetado</div>
+        </div>
+        <div class="w-card" onclick="setMode('custo');qr('Análise de custos completa para desenvolver uma terapia CRISPR do estágio inicial até aprovação regulatória.')">
+          <div class="w-card-ico"><i class="fas fa-coins"></i></div>
+          <div class="w-card-t">Análise de Custos</div>
+          <div class="w-card-d">ROI, fases de investimento e retorno projetado por horizonte</div>
+        </div>
+        <div class="w-card" onclick="setMode('pathway');qr('Trace um pathway viável e lucrativo para uma startup de biotech desenvolvendo enzimas industriais.')">
+          <div class="w-card-ico"><i class="fas fa-route"></i></div>
+          <div class="w-card-t">Pathway Estratégico</div>
+          <div class="w-card-d">Roteiro de viabilidade comercial e estratégia de entrada no mercado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="msgs" id="msgs" style="display:none"></div>
+
+  </main>
+
+  <!-- ─ RIGHT PANEL ─ -->
+  <aside class="rpanel">
+    <div class="rp-header">📊 Painel Estratégico</div>
+    <div class="rp-scroll">
+
+      <div class="ic">
+        <div class="ic-t"><i class="fas fa-globe"></i>Mercado Global Biotech</div>
+        <div class="ic-b">
+          <div class="c-row"><span class="c-lbl">Valor 2024</span><span class="c-val">US$ 1.55 tri</span></div>
+          <div class="c-row"><span class="c-lbl">CAGR 2024–2030</span><span class="c-val">13.8% a.a.</span></div>
+          <div class="c-row"><span class="c-lbl">Projeção 2030</span><span class="c-val">US$ 3.88 tri</span></div>
+          <div class="c-row"><span class="c-lbl">Líderes</span><span class="c-val">EUA · UE · China</span></div>
+        </div>
+      </div>
+
+      <div class="ic">
+        <div class="ic-t"><i class="fas fa-dollar-sign"></i>Custo Médio P&D</div>
+        <div class="ic-b">
+          <div class="c-row"><span class="c-lbl">Biofármaco completo</span><span class="c-val">~US$ 2.6 bi</span></div>
+          <div class="c-row"><span class="c-lbl">Fase Clínica I</span><span class="c-val">US$ 25–50M</span></div>
+          <div class="c-row"><span class="c-lbl">Fase Clínica II</span><span class="c-val">US$ 100–300M</span></div>
+          <div class="c-row"><span class="c-lbl">Fase Clínica III</span><span class="c-val">US$ 500M–1bi</span></div>
+          <div class="c-row"><span class="c-lbl">Aprovação FDA</span><span class="c-val">US$ 1–5M</span></div>
+        </div>
+      </div>
+
+      <div class="ic">
+        <div class="ic-t"><i class="fas fa-rocket"></i>Tendências 2025–2030</div>
+        <div class="ic-b">
+          <div class="ph-item"><div class="ph-dot"></div><div class="ph-t">IA Generativa no Drug Discovery</div></div>
+          <div class="ph-item"><div class="ph-dot"></div><div class="ph-t">Computação Quântica molecular</div></div>
+          <div class="ph-item"><div class="ph-dot"></div><div class="ph-t">CRISPR base editing & prime editing</div></div>
+          <div class="ph-item"><div class="ph-dot"></div><div class="ph-t">Vacinas mRNA personalizadas</div></div>
+          <div class="ph-item"><div class="ph-dot"></div><div class="ph-t">Biomanufatura & células sintéticas</div></div>
+          <div class="ph-item"><div class="ph-dot"></div><div class="ph-t">Medicina de precisão & multiômica</div></div>
+        </div>
+      </div>
+
+      <div class="ic">
+        <div class="ic-t"><i class="fas fa-link"></i>Fontes Científicas</div>
+        <div class="ic-b">
+          <a class="src-link" href="https://pubmed.ncbi.nlm.nih.gov" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>PubMed / NCBI</a>
+          <a class="src-link" href="https://www.uniprot.org" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>UniProt Database</a>
+          <a class="src-link" href="https://www.rcsb.org" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>RCSB Protein Data Bank</a>
+          <a class="src-link" href="https://www.ebi.ac.uk/chembl/" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>ChEMBL Database</a>
+          <a class="src-link" href="https://clinicaltrials.gov" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>ClinicalTrials.gov</a>
+          <a class="src-link" href="https://www.nature.com/nbt/" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>Nature Biotechnology</a>
+          <a class="src-link" href="https://www.biorxiv.org" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>bioRxiv Preprints</a>
+          <a class="src-link" href="https://www.fda.gov" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>FDA</a>
+          <a class="src-link" href="https://www.gov.br/anvisa" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i>ANVISA</a>
+        </div>
+      </div>
+
+      <div class="ic" style="background:linear-gradient(135deg,var(--garnet-fade) 0%,#fff 100%);border-color:rgba(107,26,42,.18)">
+        <div class="ic-t"><i class="fas fa-graduation-cap"></i>Consultoria & Tutoria</div>
+        <div class="ic-b">
+          O AIABIO analisa suas perguntas com rigor científico, cita fontes verificadas, elabora relatórios estratégicos e guia cada etapa da sua jornada em inovação biotecnológica.
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+<!-- ══ INPUT (fixo) ══ -->
+<div class="input-area">
+  <div class="mode-pills">
+    <button class="mpill on" id="p-simples" onclick="setMode('simples')"><i class="fas fa-file-lines"></i> Simples</button>
+    <button class="mpill" id="p-avancado" onclick="setMode('avancado')"><i class="fas fa-microscope"></i> Avançado</button>
+    <button class="mpill" id="p-custo" onclick="setMode('custo')"><i class="fas fa-coins"></i> Custos & ROI</button>
+    <button class="mpill" id="p-pathway" onclick="setMode('pathway')"><i class="fas fa-route"></i> Pathway</button>
+  </div>
+  <div class="input-box">
+    <textarea id="inp" rows="1"
+      placeholder="Pesquise moléculas, proteínas, enzimas, tecnologias, custos ou estratégias..."
+      onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="send()">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+  <div class="inp-footer">
+    <span><i class="fas fa-shield-halved"></i> Fontes científicas verificadas · Consultoria especializada</span>
+    <span>Enter enviar · Shift+Enter nova linha</span>
+  </div>
+</div>
+
+<!-- ══ MODAL API KEY ══ -->
+<div class="overlay" id="apiKeyModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-t">
+      <i class="fas fa-key"></i>
+      Configurar API Key
+      <button class="modal-x" onclick="closeApiKeyModal()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div style="font-size:.83rem;color:var(--g600);line-height:1.7">
+      <p style="margin-bottom:.8rem">
+        Insira uma chave de API válida para ativar o AIABIO. Você pode usar uma chave OpenAI ou Genspark.
+      </p>
+      <input id="apiKeyInput" type="password"
+        placeholder="sk-... ou sua chave API"
+        style="width:100%;padding:.6rem .8rem;border:1.5px solid var(--g200);border-radius:9px;font-size:.83rem;font-family:monospace;outline:none;color:var(--g800);margin-bottom:.7rem"
+        onkeydown="if(event.key==='Enter')saveApiKey()"
+      />
+      <div style="display:flex;gap:.5rem">
+        <button onclick="saveApiKey()" style="flex:1;background:var(--garnet);color:#fff;border:none;border-radius:9px;padding:.55rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
+          <i class="fas fa-save"></i> Salvar
+        </button>
+        <button onclick="closeApiKeyModal()" style="flex:1;background:var(--g100);color:var(--g600);border:none;border-radius:9px;padding:.55rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">
+          Cancelar
+        </button>
+      </div>
+      <p style="font-size:.68rem;color:var(--g400);margin-top:.7rem;border-top:1px solid var(--g100);padding-top:.6rem">
+        <i class="fas fa-lock"></i> Sua chave é salva apenas no seu navegador (localStorage). Não é enviada a nenhum servidor externo.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL SOBRE ══ -->
+<div class="overlay" id="aboutModal">
+  <div class="modal">
+    <div class="modal-t">
+      <i class="fas fa-dna"></i>
+      Sobre o AIABIO
+      <button class="modal-x" onclick="closeAbout()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div style="font-size:.84rem;color:var(--g600);line-height:1.75">
+      <p style="margin-bottom:.7rem">
+        O <strong style="color:var(--garnet)">AIABIO</strong> — <em>Agente de Inteligência Artificial em Biotecnologia</em> — é uma plataforma de consultoria e tutoria especializada em inovação biotecnológica.
+      </p>
+      <p style="margin-bottom:.6rem"><strong style="color:var(--garnet)">Capacidades:</strong></p>
+      <ul style="padding-left:1.1rem;margin-bottom:.8rem">
+        <li>🔬 Análise de moléculas, proteínas e enzimas inovadoras</li>
+        <li>🤖 Avaliação de IA, ML e Computação Quântica em biotech</li>
+        <li>📊 Relatórios simples e avançados com fontes científicas</li>
+        <li>💰 Análise de custos, ROI e fases de investimento</li>
+        <li>🗺️ Pathways viáveis e lucrativos de P&D e comercialização</li>
+        <li>🔗 Citações de fontes confiáveis com links disponíveis</li>
+      </ul>
+      <p style="font-size:.72rem;color:var(--g400);border-top:1px solid var(--g100);padding-top:.75rem">
+        AIABIO v1.0 · Consultoria em Inovação Biotecnológica · Powered by GPT-5
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Estado ──
+  let mode = 'simples'
+  let busy = false
+  let hasMsgs = false
+  let userApiKey = localStorage.getItem('aiabio_apikey') || ''
+
+  const MODES = {
+    simples:  'Relatório Simples',
+    avancado: 'Relatório Avançado',
+    custo:    'Análise de Custos & ROI',
+    pathway:  'Pathway Comercial'
+  }
+  const INSTR = {
+    simples:  'Gere um RELATÓRIO SIMPLES com: 1) Resumo executivo (3-5 linhas), 2) Principais descobertas em bullet points claros, 3) Fontes científicas com links clicáveis.',
+    avancado: 'Gere um RELATÓRIO AVANÇADO COMPLETO com: Resumo Executivo, Contexto Científico e Tecnológico, Análise Técnica Detalhada (moléculas/proteínas/enzimas se aplicável), Tecnologias Habilitadoras (IA/ML/Quantum/CRISPR), Análise de Mercado com tamanho e crescimento, Riscos e Mitigações, Fontes científicas com links.',
+    custo:    'Gere uma ANÁLISE DE CUSTOS E ROI DETALHADA com: estimativas por fase (descoberta, pré-clínica, clínica I/II/III, aprovação regulatória FDA/ANVISA/EMA, produção, lançamento), ROI projetado em 5, 10 e 15 anos, benchmarks do setor, fontes como EvaluatePharma e Deloitte Life Sciences.',
+    pathway:  'Gere um PATHWAY COMERCIAL COMPLETO com: 5 fases de desenvolvimento (descoberta→validação→pré-clínico→clínico→comercialização), marcos temporais realistas, custos por fase, KPIs de sucesso, estratégia de licenciamento/parceria, pontos de decisão go/no-go, e fontes.'
+  }
+
+  marked.setOptions({ breaks: true, gfm: true })
+
+  // ── Modo ──
+  function setMode(m) {
+    mode = m
+    const modes = ['simples','avancado','custo','pathway']
+    modes.forEach(x => {
+      document.getElementById('sb-' + x)?.classList.toggle('on', x === m)
+      document.getElementById('p-' + x)?.classList.toggle('on', x === m)
+    })
+  }
+
+  // ── Util ──
+  function resize(el) {
+    el.style.height = 'auto'
+    el.style.height = Math.min(el.scrollHeight, 110) + 'px'
+  }
+  function onKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() }
+  }
+  function esc(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  }
+  function now() {
+    return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  }
+  function scroll() {
+    const el = document.getElementById('msgs')
+    el.scrollTop = el.scrollHeight
+  }
+  function showMsgs() {
+    if (!hasMsgs) {
+      document.getElementById('welcomeScreen').style.display = 'none'
+      document.getElementById('msgs').style.display = 'flex'
+      hasMsgs = true
+    }
+  }
+  function clearChat() {
+    document.getElementById('msgs').innerHTML = ''
+    document.getElementById('msgs').style.display = 'none'
+    document.getElementById('welcomeScreen').style.display = 'flex'
+    hasMsgs = false
+  }
+  function qr(text) {
+    document.getElementById('inp').value = text
+    send()
+  }
+  function openAbout() { document.getElementById('aboutModal').classList.add('open') }
+  function closeAbout() { document.getElementById('aboutModal').classList.remove('open') }
+  document.getElementById('aboutModal').addEventListener('click', function(e) {
+    if (e.target === this) closeAbout()
+  })
+
+  // ── API Key Management ──
+  function openApiKeyModal() {
+    document.getElementById('apiKeyModal').classList.add('open')
+    document.getElementById('apiKeyInput').value = userApiKey
+  }
+  function closeApiKeyModal() { document.getElementById('apiKeyModal').classList.remove('open') }
+  function saveApiKey() {
+    const k = document.getElementById('apiKeyInput').value.trim()
+    userApiKey = k
+    if (k) { localStorage.setItem('aiabio_apikey', k); showToast('✅ API Key salva!') }
+    else { localStorage.removeItem('aiabio_apikey'); showToast('🗑️ API Key removida') }
+    closeApiKeyModal()
+    updateKeyStatus()
+  }
+  function updateKeyStatus() {
+    const dot = document.getElementById('keySt')
+    if (!dot) return
+    if (userApiKey) { dot.style.background='#10B981'; dot.title='API Key configurada' }
+    else { dot.style.background='#F59E0B'; dot.title='Configure sua API Key' }
+  }
+  function showToast(msg) {
+    const t = document.createElement('div')
+    t.style.cssText='position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:var(--g800);color:#fff;padding:.5rem 1.2rem;border-radius:20px;font-size:.8rem;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.3)'
+    t.textContent=msg; document.body.appendChild(t)
+    setTimeout(()=>t.remove(),2500)
+  }
+
+  // ── Adicionar mensagem ──
+  function addMsg(role, content = '', streaming = false) {
+    showMsgs()
+    const msgs = document.getElementById('msgs')
+    const div = document.createElement('div')
+    div.className = 'msg ' + role
+    if (streaming) div.id = 'stream-msg'
+
+    const ico = role === 'assistant' ? 'fa-dna' : 'fa-user'
+    const name = role === 'assistant' ? 'AIABIO' : 'Você'
+
+    div.innerHTML = `
+      <div class="m-ava"><i class="fas ${ico}"></i></div>
+      <div class="m-body">
+        <div class="m-bubble" ${streaming ? 'id="stream-bubble"' : ''}>
+          ${role === 'assistant' ? marked.parse(content||'') : esc(content)}
+        </div>
+        <div class="m-meta">
+          <span>${name} · ${now()}</span>
+          ${role === 'assistant' ? `<button class="copy-btn" onclick="copyMsg(this)" title="Copiar texto"><i class="fas fa-copy"></i> Copiar</button>` : ''}
+        </div>
+      </div>
+    `
+    msgs.appendChild(div)
+    scroll()
+    return div
+  }
+
+  function copyMsg(btn) {
+    const bubble = btn.closest('.m-body').querySelector('.m-bubble')
+    navigator.clipboard.writeText(bubble.innerText).then(() => {
+      btn.classList.add('copied')
+      btn.innerHTML = '<i class="fas fa-check"></i> Copiado!'
+      setTimeout(() => {
+        btn.classList.remove('copied')
+        btn.innerHTML = '<i class="fas fa-copy"></i> Copiar'
+      }, 2000)
+    })
+  }
+
+  // ── Typing ──
+  function showTyping() {
+    showMsgs()
+    const msgs = document.getElementById('msgs')
+    const div = document.createElement('div')
+    div.className = 'typing-wrap'; div.id = 'typing'
+    div.innerHTML = `
+      <div class="m-ava" style="background:linear-gradient(135deg,var(--garnet) 0%,var(--garnet-mid) 100%);color:#fff;border-radius:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="fas fa-dna" style="font-size:.8rem"></i>
+      </div>
+      <div class="typing-bubble">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span>AIABIO está analisando...</span>
+      </div>
+    `
+    msgs.appendChild(div)
+    scroll()
+  }
+  function hideTyping() {
+    document.getElementById('typing')?.remove()
+  }
+
+  // ── Enviar ──
+  async function send() {
+    const inp = document.getElementById('inp')
+    const btn = document.getElementById('sendBtn')
+    const text = inp.value.trim()
+    if (!text || busy) return
+
+    busy = true; btn.disabled = true
+    inp.value = ''; inp.style.height = 'auto'
+
+    addMsg('user', text + '\n\n_Modo: ' + MODES[mode] + '_')
+    showTyping()
+
+    try {
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, mode, modeInstruction: INSTR[mode], apiKey: userApiKey || undefined })
+      })
+
+      hideTyping()
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}))
+        throw new Error(err.error || 'Erro ' + resp.status)
+      }
+
+      const reader = resp.body.getReader()
+      const dec = new TextDecoder()
+      let full = ''
+      const msgEl = addMsg('assistant', '', true)
+      const bubble = msgEl.querySelector('.m-bubble')
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const chunk = dec.decode(value, { stream: true })
+        for (const line of chunk.split('\n')) {
+          if (!line.startsWith('data: ')) continue
+          const data = line.slice(6).trim()
+          if (data === '[DONE]') break
+          try {
+            const p = JSON.parse(data)
+            const delta = p.choices?.[0]?.delta?.content || ''
+            if (delta) { full += delta; bubble.innerHTML = marked.parse(full); scroll() }
+          } catch(e) {}
+        }
+      }
+      msgEl.removeAttribute('id')
+      bubble.removeAttribute('id')
+
+    } catch(err) {
+      hideTyping()
+      let errMsg = `⚠️ **Erro ao processar a consulta.**\n\n${err.message}`
+      if (err.message.includes('401') || err.message.includes('token') || err.message.includes('Key')) {
+        errMsg += `\n\n> 🔑 **Configure sua API Key:** Clique no ícone de chave no cabeçalho e insira uma chave válida OpenAI ou Genspark.`
+      } else {
+        errMsg += `\n\nTente novamente em instantes.`
+      }
+      addMsg('assistant', errMsg)
+    } finally {
+      busy = false; btn.disabled = false; inp.focus()
+    }
+  }
+
+  // ── Init ──
+  document.getElementById('inp').focus()
+  updateKeyStatus()
+
+  function adjustInput() {
+    const ia = document.querySelector('.input-area')
+    if (!ia) return
+    const w = window.innerWidth
+    if (w <= 640) { ia.style.left='0'; ia.style.right='0' }
+    else if (w <= 900) { ia.style.left='252px'; ia.style.right='0' }
+    else { ia.style.left='252px'; ia.style.right='272px' }
+  }
+  window.addEventListener('resize', adjustInput)
+  adjustInput()
+</script>
+</body>
+</html>
